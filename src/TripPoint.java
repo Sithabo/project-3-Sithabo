@@ -252,6 +252,30 @@ public class TripPoint {
 		return totalMovingMinutes / 60.0;
 	}
 
+	public static double stoppedTime() {
+		if (trip.isEmpty()) {
+			try {
+				readFile("triplog.csv");
+			} catch (IOException e) {
+				System.err.println("Error reading the trip log file: " + e.getMessage());
+				return 0;
+			}
+		}
+		if (movingTrip.isEmpty()) {
+			h2StopDetection();
+		}
+
+		if (movingTrip.isEmpty()) {
+			return 0.0; // No moving points found
+		}
+
+		int hours = 0;
+
+		hours = (int) (totalTime() - movingTime());
+
+		return hours; // Return the total stopped time in hours
+	}
+
 	public static void main(String[] args) {
 		// test the TripPoint class
 		try {
