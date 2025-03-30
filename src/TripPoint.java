@@ -302,6 +302,22 @@ public class TripPoint {
 		return totalDistance / movingTime(); // Return the average moving speed in km/h
 	}
 
+	public static ArrayList<TripPoint> getMovingTrip() {
+		if (trip.isEmpty()) {
+			try {
+				readFile("triplog.csv");
+			} catch (IOException e) {
+				System.err.println("Error reading the trip log file: " + e.getMessage());
+				return null;
+			}
+		}
+		if (movingTrip.isEmpty()) {
+			h2StopDetection();
+		}
+
+		return movingTrip; // Return the moving trip points
+	}
+
 	public static void main(String[] args) {
 		// test the TripPoint class
 		try {
