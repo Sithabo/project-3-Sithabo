@@ -237,10 +237,19 @@ public class TripPoint {
 			h2StopDetection();
 		}
 
-		int minutes = trip.get(movingTrip.size() - 1).getTime();
-		double hours = minutes / 60.0;
-		return hours;
+		if (movingTrip.isEmpty()) {
+			return 0.0; // No moving points found
+		}
 
+		int totalMovingMinutes = 0;
+
+		// Sum the time differences between consecutive points in movingTrip
+		for (int i = 1; i < movingTrip.size(); i++) {
+			totalMovingMinutes += Math.abs(movingTrip.get(i).getTime() - movingTrip.get(i - 1).getTime());
+		}
+
+		// Convert minutes to hours
+		return totalMovingMinutes / 60.0;
 	}
 
 	public static void main(String[] args) {
