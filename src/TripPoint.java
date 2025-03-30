@@ -174,7 +174,8 @@ public class TripPoint {
 		return stopCount;
 	}
 
-	public static int h2StopDetection(){
+
+	public static int h2StopDetection() {
 		if (trip.isEmpty()) {
 			try {
 				readFile("triplog.csv");
@@ -183,21 +184,47 @@ public class TripPoint {
 				return 0;
 			}
 		}
-		int stopCount = 0;
-		movingTrip = new ArrayList<TripPoint>();
 
-		for (int i = 0; i < trip.size() - 1; i++) {
-			// if the haversine distance is less than 0.6km, dont fill into the movingTrip
-			if (haversineDistance(trip.get(i), trip.get(i + 1)) < 0.6) {
-				stopCount++;
+		int stopCount = 0;
+		movingTrip = new ArrayList<>();
+		boolean[] isStopPoint = new boolean[trip.size()]; // Tracks if a point is part of a stop zone
+		double stopRadius = 0.5; // Define the stop radius (in kilometers)
+
+		// Iterate through each point in the trip
+		for (int i = 0; i < trip.size(); i++) {
+			int nearbyPoints = 0;
+
+			// Check if there are at least two other points within the stop radius
+			for (int j = 0; j < trip.size(); j++) {
+				if (i != j && haversineDistance(trip.get(i), trip.get(j)) <= stopRadius) {
+					nearbyPoints++;
+				}
+			}
+
+			// If there are at least two other points within the stop radius, mark it as a
+			// stop point
+			if (nearbyPoints >= 2) {
+				isStopPoint[i] = true;
+			}
+		}
+
+		// Count stop zones and add moving points to movingTrip
+		boolean inStopZone = false;
+		for (int i = 0; i < trip.size(); i++) {
+			if (isStopPoint[i]) {
+				if (!inStopZone) {
+					stopCount++; // Increment stop zone count when entering a new stop zone
+					inStopZone = true;
+				}
 			} else {
-				// if the distance is greater than 0.6km, add the point to movingTrip
-				movingTrip.add(trip.get(i));
+				inStopZone = false; // Exit stop zone
+				movingTrip.add(trip.get(i)); // Add to moving trip
 			}
 		}
 
 		return stopCount;
 	}
+
 	public static void main(String[] args) {
 		// test the TripPoint class
 		try {
