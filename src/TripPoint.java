@@ -276,6 +276,32 @@ public class TripPoint {
 		return hours; // Return the total stopped time in hours
 	}
 
+	public static double avgMovingSpeed(){
+		if (trip.isEmpty()) {
+			try {
+				readFile("triplog.csv");
+			} catch (IOException e) {
+				System.err.println("Error reading the trip log file: " + e.getMessage());
+				return 0;
+			}
+		}
+		if (movingTrip.isEmpty()) {
+			h2StopDetection();
+		}
+
+		if (movingTrip.isEmpty()) {
+			return 0.0; // No moving points found
+		}
+
+		double totalDistance = 0.0;
+
+		for (int i = 1; i < movingTrip.size(); i++) {
+			totalDistance += haversineDistance(movingTrip.get(i - 1), movingTrip.get(i));
+		}
+
+		return totalDistance / movingTime(); // Return the average moving speed in km/h
+	}
+
 	public static void main(String[] args) {
 		// test the TripPoint class
 		try {
