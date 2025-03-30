@@ -174,7 +174,6 @@ public class TripPoint {
 		return stopCount;
 	}
 
-
 	public static int h2StopDetection() {
 		if (trip.isEmpty()) {
 			try {
@@ -225,6 +224,25 @@ public class TripPoint {
 		return stopCount;
 	}
 
+	public static double movingTime() {
+		if (trip.isEmpty()) {
+			try {
+				readFile("triplog.csv");
+			} catch (IOException e) {
+				System.err.println("Error reading the trip log file: " + e.getMessage());
+				return 0;
+			}
+		}
+		if (movingTrip.isEmpty()) {
+			h2StopDetection();
+		}
+
+		int minutes = trip.get(movingTrip.size() - 1).getTime();
+		double hours = minutes / 60.0;
+		return hours;
+
+	}
+
 	public static void main(String[] args) {
 		// test the TripPoint class
 		try {
@@ -233,6 +251,6 @@ public class TripPoint {
 			System.err.println("Error reading the trip log file: " + e.getMessage());
 		}
 
-		System.out.println(h1StopDetection());
+		System.out.println(h2StopDetection());
 	}
 }
