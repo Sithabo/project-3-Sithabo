@@ -154,13 +154,14 @@ public class TripPoint {
 				readFile("triplog.csv");
 			} catch (IOException e) {
 				System.err.println("Error reading the trip log file: " + e.getMessage());
+				return 0;
 			}
 		}
 
 		int stopCount = 0;
 		movingTrip = new ArrayList<TripPoint>();
 
-		for (int i = 0; i < trip.size(); i++) {
+		for (int i = 0; i < trip.size() - 1; i++) {
 			// if the haversine distance is less than 0.6km, dont fill into the movingTrip
 			if (haversineDistance(trip.get(i), trip.get(i + 1)) < 0.6) {
 				stopCount++;
@@ -173,6 +174,30 @@ public class TripPoint {
 		return stopCount;
 	}
 
+	public static int h2StopDetection(){
+		if (trip.isEmpty()) {
+			try {
+				readFile("triplog.csv");
+			} catch (IOException e) {
+				System.err.println("Error reading the trip log file: " + e.getMessage());
+				return 0;
+			}
+		}
+		int stopCount = 0;
+		movingTrip = new ArrayList<TripPoint>();
+
+		for (int i = 0; i < trip.size() - 1; i++) {
+			// if the haversine distance is less than 0.6km, dont fill into the movingTrip
+			if (haversineDistance(trip.get(i), trip.get(i + 1)) < 0.6) {
+				stopCount++;
+			} else {
+				// if the distance is greater than 0.6km, add the point to movingTrip
+				movingTrip.add(trip.get(i));
+			}
+		}
+
+		return stopCount;
+	}
 	public static void main(String[] args) {
 		// test the TripPoint class
 		try {
@@ -181,6 +206,6 @@ public class TripPoint {
 			System.err.println("Error reading the trip log file: " + e.getMessage());
 		}
 
-		h1StopDetection();
+		System.out.println(h1StopDetection());
 	}
 }
