@@ -158,17 +158,19 @@ public class TripPoint {
 		}
 
 		int stopCount = 0;
-		
+		movingTrip = new ArrayList<TripPoint>();
 
-		for (int i = 1; i < trip.size(); ++i) {
-	      // if the haversine distance is less than 0.6km, dont fill into the movingTrip
-		  if(haversineDistance(trip.get(i-1), trip.get(i)) < 0.6) {
-			stopCount++;
-		  }			
+		for (int i = 0; i < trip.size(); i++) {
+			// if the haversine distance is less than 0.6km, dont fill into the movingTrip
+			if (haversineDistance(trip.get(i), trip.get(i + 1)) < 0.6) {
+				stopCount++;
+			} else {
+				// if the distance is greater than 0.6km, add the point to movingTrip
+				movingTrip.add(trip.get(i));
+			}
 		}
 
-		System.out.println("Trip size: " + trip.size());
-		return 0;
+		return stopCount;
 	}
 
 	public static void main(String[] args) {
