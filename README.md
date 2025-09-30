@@ -1,51 +1,51 @@
-# Project 3: Stop Detection
+# GPS Trip Stop Detection
 
-In Project 3, we will continue working with our triplog dataset. This dataset contains latitude and longitude data that was gathered over a 3 day trip. Last project, we created some useful methods to help us find aggregate data. This project, we want to further refine our data by removing excess points that are grouped together, which we will call "stops". You will create a new ArrayList which will not include the points that are stops, so that we can get a more accurate sense of the trip data, such as total time and average speed. 
+## Project Overview
 
-In case you were unable to complete project 2, a starting template for the TripPoint class is included in the repo. You don't have to use it if you finished your own. You should document the methods in the template if you decide to use it. 
+This project processes a GPS dataset from a multi-day trip log (`triplog.csv`). The core functionality is to analyze the latitude and longitude data to identify "stops"—clusters of data points where the vehicle was stationary. By filtering out these stops, we can calculate more accurate trip statistics, such as total moving time and average moving speed.
 
-## Defining Stops
+The implementation is done in Java and centers around the `TripPoint` class, which encapsulates the logic for data parsing, distance calculation, and stop detection using two distinct heuristics.
 
-We need to define some heuristics for determining when a stop occurs. You will be implementing stop detection for the following two heuristics: 
+## Stop Detection Heuristics
 
-1) The first heuristic for detecting stop zones is to check if a point is within a certain distance from the previous point. We will call this distance the "displacement threshold". If a point falls within the displacement threshold of the previous point, it should be considered a stop.
+Two heuristics are implemented to determine when a stop occurs:
 
-2) The second heuristic for detecting stop zones is to check for groups of three or more points that are all within a certain distance of each other. We will call this distance the "stop radius". If there are three or more points within the stop radius of each other, we consider them to be part of the same stop zone. This way the points do not have to be directly consecutive. For example, a point could be outside the stop radius of the point directly before it, but inside the radius of another point in the same stop zone, so that point is still considered a stop. 
+1)  **Displacement Threshold:** A point is considered part of a stop if its distance from the immediately preceding point is less than or equal to a "displacement threshold" (0.6 km).
 
-Note that "within" the distance here means it is inclusive (less than or equal to). 
+2)  **Stop Radius Clustering:** A point is considered part of a stop if it belongs to a group of three or more points that are all within a "stop radius" (0.5 km) of each other. This method identifies stop zones by clustering points that are close to each other, even if they are not consecutive in the log.
 
-## TripPoint UML
+## TripPoint Class UML
+
+The `TripPoint` class is the central component of this project. Its structure is outlined below:
 
 <img src=./resources/UML2.PNG width=50% height=50%>
 
-Feel free to add your own helper methods as needed. 
+## Key Methods in `TripPoint.java`
 
-## Old Methods (These are still the same)
+### Data Handling and Basic Calculations
+*   `TripPoint(int time, double lat, double lon)`: Constructor to initialize a `TripPoint` object.
+*   `readFile(String filename)`: Reads and parses the `triplog.csv` file, creating a list of `TripPoint` objects.
+*   `getters (getTime, getLat, getLon, getTrip, getMovingTrip)`: Standard getters for class fields and data lists.
+*   `haversineDistance(TripPoint a, TripPoint b)`: Calculates the Haversine distance (in km) between two GPS coordinates.
+*   `totalTime()`: Returns the total duration of the trip in hours.
+*   `totalDistance()`: Returns the total distance of the trip in kilometers.
+*   `avgSpeed(TripPoint a, TripPoint b)`: Calculates the average speed (in km/h) between two `TripPoint`s.
 
-### Constructors
+### Stop Detection and Analysis
+*   `h1StopDetection()`: Implements the first stop-detection heuristic (displacement threshold). It returns the number of stops and populates a `movingTrip` list containing only the points where the vehicle was in motion.
+*   `h2StopDetection()`: Implements the second stop-detection heuristic (stop radius clustering). It also returns the number of stops and populates the `movingTrip` list.
+*   `movingTime()`: Calculates the total time spent moving, in hours, based on the `movingTrip` list.
+*   `stoppedTime()`: Calculates the total time spent stopped, in hours.
+*   `avgMovingSpeed()`: Calculates the average speed (in km/h) considering only the moving portions of the trip.
 
-`TripPoint(int time, double lat, double lon)`: Initialize the class fields `time`, `lat`, and `lon`.
+## How to Run
 
-### Getters
+The `Driver.java` class serves as the entry point for the application. It performs the following steps:
+1.  Reads the data from `triplog.csv`.
+2.  Runs stop detection using both heuristics.
+3.  Prints a summary of the trip statistics for each heuristic, including the number of stops, moving time, stopped time, and average moving speed.
 
-`getTime()`: Should return `time`.
-
-`getLat()`: Should return `lat`.
-
-`getLon()`: Should return `lon`.
-
-`getTrip()`: Should return a copy of the `trip` ArrayList
-
-### Other Methods
-
-`readFile(String filename)`: Read in the data from [triplog.csv](./triplog.csv) to the `trip` ArrayList. The idea is to initialize each line of data (Time,Latitude,Longitude) as a TripPoint object. You can then fill the `trip` ArrayList with those TripPoint objects. 
-
-`totalTime()`: Should return the total time of the trip in hours. Remember the Time column in the data is in minutes. 
-
-`haversineDistance(TripPoint a, TripPoint b)`: Should compute and return the Haversine distance between two points in kilometers. 
-
-`totalDistance()`: Should compute and return the total distance of the trip in kilometers. Meaning the total distance between every point in the `trip` ArrayList. 
-
+To run the project, compile and execute the `Driver` class.
 `avgSpeed(TripPoint a, TripPoint b)`: Should return the average speed between two points in kilometers per hour. This method should work no matter which order the points are given in. 
 
 ## New Methods (You should implement these for project 3)

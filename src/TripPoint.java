@@ -10,9 +10,8 @@ public class TripPoint {
 	private double lon; // longitude
 	private int time; // time in minutes
 
-	private static ArrayList<TripPoint> trip; // ArrayList of every point in a trip
-
-	private static ArrayList<TripPoint> movingTrip;
+	private static ArrayList<TripPoint> trip = new ArrayList<>();
+	private static ArrayList<TripPoint> movingTrip = new ArrayList<>();
 
 	// default constructor
 	public TripPoint() {
@@ -148,7 +147,6 @@ public class TripPoint {
 	}
 
 	public static int h1StopDetection() {
-		// if trip is empty, read the file
 		if (trip.isEmpty()) {
 			try {
 				readFile("triplog.csv");
@@ -159,16 +157,20 @@ public class TripPoint {
 		}
 
 		int stopCount = 0;
-		movingTrip = new ArrayList<TripPoint>();
+		movingTrip = new ArrayList<>();
 
 		for (int i = 0; i < trip.size() - 1; i++) {
-			// if the haversine distance is less than 0.6km, dont fill into the movingTrip
-			if (haversineDistance(trip.get(i), trip.get(i + 1)) < 0.6) {
+			double distance = haversineDistance(trip.get(i), trip.get(i + 1));
+			if (distance < 0.6) {
 				stopCount++;
 			} else {
-				// if the distance is greater than 0.6km, add the point to movingTrip
 				movingTrip.add(trip.get(i));
 			}
+		}
+
+		// Add the last point to movingTrip if it was not part of a stop
+		if (!trip.isEmpty() && haversineDistance(trip.get(trip.size() - 2), trip.get(trip.size() - 1)) >= 0.6) {
+			movingTrip.add(trip.get(trip.size() - 1));
 		}
 
 		return stopCount;
@@ -276,7 +278,7 @@ public class TripPoint {
 		return hours; // Return the total stopped time in hours
 	}
 
-	public static double avgMovingSpeed(){
+	public static double avgMovingSpeed() {
 		if (trip.isEmpty()) {
 			try {
 				readFile("triplog.csv");
